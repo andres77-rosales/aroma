@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hola Roma 🦆</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --negro:#0E0B14;
+    --negro-2:#1B1526;
+    --rosa:#FF5FA2;
+    --rosa-osc:#C93A7A;
+    --morado:#8B5CF6;
+    --morado-claro:#C4B5FD;
+    --texto:#F5EFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Fredoka',system-ui,sans-serif;
+    background:radial-gradient(circle at 20% 10%, #2A1745 0%, var(--negro) 55%);
+    background-attachment:fixed;
+    color:var(--texto);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Fondo flotante ---------- */
+  .fondo{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flota{position:absolute;opacity:.25;animation:flotar linear infinite}
+  @keyframes flotar{
+    from{transform:translateY(110vh) rotate(0deg)}
+    to{transform:translateY(-10vh) rotate(360deg)}
+  }
+
+  /* ---------- Pantallas ---------- */
+  .pantalla{
+    display:none;position:relative;z-index:1;min-height:100vh;
+    padding:28px 18px;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  }
+  .pantalla.activa{display:flex;animation:aparecer .6s ease}
+  @keyframes aparecer{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  .tarjeta{
+    background:var(--negro-2);border:2px solid rgba(139,92,246,.45);border-radius:28px;
+    padding:32px 26px;width:100%;max-width:460px;
+    box-shadow:0 10px 0 var(--morado),0 0 50px rgba(255,95,162,.18);
+  }
+  h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.2;margin:14px 0 10px}
+  p{font-size:1.15rem;line-height:1.5}
+  .rosa{color:var(--rosa)}
+  .extra{margin-top:22px;font-size:1.05rem;color:var(--morado-claro)}
+
+  .emoji-grande{
+    width:130px;height:130px;margin:0 auto;border-radius:50%;
+    background:linear-gradient(135deg,var(--rosa),var(--morado));
+    display:flex;align-items:center;justify-content:center;font-size:72px;
+    box-shadow:0 0 30px rgba(255,95,162,.45);
+  }
+  .emoji-grande.salta{animation:salto .5s ease}
+  @keyframes salto{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) rotate(-8deg)}}
+
+  /* ---------- Botones ---------- */
+  .btn{
+    font-family:inherit;font-weight:600;font-size:1.2rem;border:none;border-radius:999px;
+    padding:14px 32px;cursor:pointer;transition:transform .15s,font-size .25s,padding .25s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-si{background:var(--rosa);color:#fff;box-shadow:0 5px 0 var(--rosa-osc)}
+  .btn-si:hover{transform:scale(1.04)}
+  .btn-si:active{transform:translateY(3px);box-shadow:0 2px 0 var(--rosa-osc)}
+  .btn-no{background:#2D2540;color:var(--morado-claro);max-width:80vw}
+  .btn-no.escapando{position:fixed;z-index:20;width:max-content;max-width:70vw;transition:left .25s ease,top .25s ease}
+  .botones{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:26px;min-height:90px}
+
+  /* ---------- Confeti ---------- */
+  .confeti{position:fixed;top:-40px;z-index:50;pointer-events:none;border-radius:3px;animation:caer linear forwards}
+  @keyframes caer{to{transform:translateY(115vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div class="fondo" id="fondo"></div>
+
+<!-- 1) INTRO -->
+<section class="pantalla activa" id="p-intro">
+  <div class="tarjeta">
+    <div class="emoji-grande">🦆</div>
+    <h1>Hola Roma</h1>
+    <p>Tengo algo para decirte</p>
+    <div class="botones">
+      <button class="btn btn-si" onclick="ir('p-pregunta')">Ver mensaje</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2) LA PREGUNTA -->
+<section class="pantalla" id="p-pregunta">
+  <div class="tarjeta">
+    <div class="emoji-grande" id="pato">🦆</div>
+    <h1>¿Veámonos esta semana?<br><span class="rosa">(máx la otra)</span></h1>
+    <div class="botones">
+      <button class="btn btn-si" id="btn-si">Sí</button>
+      <button class="btn btn-no" id="btn-no">No</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3) DESPUÉS DEL SÍ -->
+<section class="pantalla" id="p-final">
+  <div class="tarjeta">
+    <div class="emoji-grande">🦆</div>
+    <h1>Bien</h1>
+    <p>Porque me vas a decir qué perfume te gusta más, y también iremos por una hamburguesa 🍔</p>
+    <p class="extra">Por cierto, ¿necesitas cigarros?</p>
+  </div>
+</section>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN — edita aquí sin tocar el resto del código
+   ========================================================= */
+const CONFIG = {
+  // Lo que dice el botón "No": el primero es el texto inicial,
+  // y cada vez que se mueve pasa al siguiente. Después del último, desaparece.
+  frasesNo: [
+    "No",
+    "No",
+    "No",
+    "No",
+    "Sigo aquí",
+    "Pista: es el otro botón",
+    "Hay un botón más grande",
+    "Este botón está de vacaciones",
+    "...",
+    "Creo que tienes dusmo",
+    "¿Recuerdas que los patos dan suerte?",
+    "Yapo, es el otro",
+    "Okei, otra oportunidad",
+    "Es el botón que dice sí",
+    "Okei, última oportunidad"
+  ],
+};
+
+/* ================= Navegación ================= */
+function ir(id){
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  document.getElementById(id).classList.add('activa');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (id !== 'p-pregunta') document.getElementById('btn-no').style.display = 'none';
+}
+
+/* ================= Fondo flotante ================= */
+(function(){
+  const fondo = document.getElementById('fondo');
+  const iconos = ['🦆','💜','🖤','✨','🩷'];
+  for (let i = 0; i < 18; i++){
+    const s = document.createElement('span');
+    s.className = 'flota';
+    s.textContent = iconos[i % iconos.length];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (16 + Math.random()*18) + 'px';
+    s.style.animationDuration = (14 + Math.random()*16) + 's';
+    s.style.animationDelay = (-Math.random()*25) + 's';
+    fondo.appendChild(s);
+  }
+})();
+
+/* ================= El botón "No" que escapa ================= */
+const btnNo = document.getElementById('btn-no');
+const btnSi = document.getElementById('btn-si');
+const pato  = document.getElementById('pato');
+let intentos = 0;
+
+function escapar(e){
+  if (e) e.preventDefault();
+  intentos++;
+
+  // El "Sí" crece cada vez
+  btnSi.style.fontSize = Math.min(1.2 + intentos * 0.16, 3.2) + 'rem';
+  btnSi.style.padding  = `${14 + intentos*3}px ${32 + intentos*6}px`;
+
+  // Después de la última frase, el "No" desaparece
+  if (intentos >= CONFIG.frasesNo.length){
+    btnNo.style.transition = 'opacity .4s, transform .4s';
+    btnNo.style.opacity = '0';
+    btnNo.style.transform = 'scale(0)';
+    setTimeout(() => btnNo.style.display = 'none', 400);
+    return;
+  }
+
+  btnNo.textContent = CONFIG.frasesNo[intentos];
+  pato.classList.remove('salta'); void pato.offsetWidth; pato.classList.add('salta');
+
+  // Lo movemos a un lugar al azar dentro de la pantalla
+  const r = btnNo.getBoundingClientRect();
+  if (!btnNo.classList.contains('escapando')){
+    btnNo.style.left = r.left + 'px';
+    btnNo.style.top  = r.top + 'px';
+    btnNo.classList.add('escapando');
+    void btnNo.offsetWidth;
+  }
+  const margen = 12;
+  const maxX = window.innerWidth  - btnNo.offsetWidth  - margen;
+  const maxY = window.innerHeight - btnNo.offsetHeight - margen;
+  const rSi = btnSi.getBoundingClientRect();
+  let x, y, tries = 0;
+  do {
+    x = margen + Math.random() * Math.max(0, maxX - margen);
+    y = margen + Math.random() * Math.max(0, maxY - margen);
+    tries++;
+  } while (tries < 20 &&
+           x < rSi.right + 10 && x + btnNo.offsetWidth > rSi.left - 10 &&
+           y < rSi.bottom + 10 && y + btnNo.offsetHeight > rSi.top - 10);
+  btnNo.style.left = x + 'px';
+  btnNo.style.top  = y + 'px';
+}
+
+btnNo.addEventListener('mouseenter', escapar);                    // PC
+btnNo.addEventListener('touchstart', escapar, {passive:false});   // celular
+btnNo.addEventListener('click', escapar);                         // por si acaso
+
+/* ================= El "Sí" ================= */
+btnSi.addEventListener('click', () => {
+  confeti();
+  ir('p-final');
+});
+
+function confeti(){
+  const simbolos = ['🦆','💜','🖤','✨','🩷'];
+  const colores  = ['#FF5FA2','#8B5CF6','#C4B5FD','#FFFFFF','#2D2540'];
+  for (let i = 0; i < 90; i++){
+    const d = document.createElement('div');
+    d.className = 'confeti';
+    if (i % 3 === 0){
+      d.textContent = simbolos[i % simbolos.length];
+      d.style.fontSize = (16 + Math.random()*18) + 'px';
+    } else {
+      d.style.background = colores[i % colores.length];
+      d.style.width = '10px'; d.style.height = '16px';
+    }
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.animationDuration = (2.5 + Math.random()*2.5) + 's';
+    d.style.animationDelay = (Math.random()*0.8) + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 6500);
+  }
+}
+</script>
+</body>
+</html>
